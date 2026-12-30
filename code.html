@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>តារាងទិញឥវ៉ាន់ឆ្លងឆ្នាំ (១០ នាក់)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', sans-serif;
+      background-color: #f0f4f8;
+    }
+    .checked-item {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+    .checkbox-custom:checked {
+      background-color: #10b981;
+      border-color: #10b981;
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-20">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md sticky top-0 z-10">
+    <div class="max-w-lg mx-auto px-4 py-4">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-xl font-bold">🎉 តារាងទិញឥវ៉ាន់ឆ្លងឆ្នាំ</h1>
+          <p class="text-xs text-indigo-100 mt-0.5">សម្រាប់សមាជិក ១០ នាក់ • គណនាសរុបស្វ័យប្រវត្តិ</p>
+        </div>
+        <button onclick="resetChecklist()" class="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg transition">
+          កំណត់ឡើងវិញ
+        </button>
+      </div>
+
+      <!-- Progress & Summary -->
+      <div class="mt-4 bg-white/10 rounded-xl p-3 backdrop-blur-sm">
+        <div class="flex justify-between text-sm mb-1.5">
+          <span>វឌ្ឍនភាពទិញរួច៖ <strong id="progress-text">0/13</strong></span>
+          <span id="spent-text" class="font-semibold text-amber-300">0៛</span>
+        </div>
+        <div class="w-full bg-white/20 rounded-full h-2.5 overflow-hidden">
+          <div id="progress-bar" class="bg-emerald-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-lg mx-auto px-4 mt-5 space-y-5" id="checklist-container">
+    <!-- Categories and items will be injected here by JS -->
+  </main>
+
+  <!-- Footer Summary -->
+  <footer class="max-w-lg mx-auto px-4 mt-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+      <h3 class="font-bold text-slate-700 mb-2">💰 សង្ខេបថវិកា</h3>
+      <div class="space-y-1.5 text-sm">
+        <div class="flex justify-between">
+          <span class="text-slate-500">សរុបប៉ាន់ស្មាន៖</span>
+          <span class="font-semibold">១២៣,០០០៛ - ១២៦,០០០៛</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">ចែកគ្នា ១០ នាក់ (ម្នាក់)៖</span>
+          <span class="font-semibold text-indigo-600">១២,៣០០៛ - ១២,៦០០៛</span>
+        </div>
+        <p class="text-xs text-slate-400 pt-2 border-t border-slate-100 mt-2">
+          * គ្រឿងទេស (ស្ករ ប៊ីចេង ម្សៅស៊ុប ទឹកត្រី ក្រូចឆ្មា ខ្ទឹមស ខ្ទឹមក្រហម ម្ទេស) មាននៅផ្ទះស្រាប់ មិនគិតលុយទេ។ អាចប្រមូលម្នាក់ ១៣,០០០៛ ឬ ១៥,០០០៛ ទុកទិញទឹកកក និងហ្គាសកំប៉ុង។
+        </p>
+      </div>
+    </div>
+
+    <!-- Add Custom Item -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mt-4">
+      <h3 class="font-bold text-slate-700 text-sm mb-2">➕ បន្ថែមឥវ៉ាន់ថ្មី (ឧ. ទឹកកក, ហ្គាស)</h3>
+      <div class="flex gap-2">
+        <input type="text" id="new-item-name" placeholder="ឈ្មោះឥវ៉ាន់..." class="flex-1 text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <input type="number" id="new-item-price" placeholder="តម្លៃ (៛)" class="w-24 text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <button onclick="addCustomItem()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+          ថែម
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const defaultData = [
+      { id: "1", category: "🍲 ស៊ុបស៊ីឈ័ន (៦០,០០០៛)", label: "សាច់ចំណិត", priceText: "១៥,០០០៛", price: 15000, checked: false },
+      { id: "2", category: "🍲 ស៊ុបស៊ីឈ័ន (៦០,០០០៛)", label: "ប្រហិតគ្រប់មុខ", priceText: "២០,០០០៛", price: 20000, checked: false },
+      { id: "3", category: "🍲 ស៊ុបស៊ីឈ័ន (៦០,០០០៛)", label: "ទឹកដោះគោឆៅ និងដុំស៊ុបស៊ីឈ័ន", priceText: "១០,០០០៛", price: 10000, checked: false },
+      { id: "4", category: "🍲 ស៊ុបស៊ីឈ័ន (៦០,០០០៛)", label: "បន្លែ និងផ្សិត (ត្រកួន, ស្ពៃបូកគោ, ផ្សិតម្ជុល, ពោត)", priceText: "១០,០០០៛", price: 10000, checked: false },
+      { id: "5", category: "🍲 ស៊ុបស៊ីឈ័ន (៦០,០០០៛)", label: "មីជាតិ និងគ្រឿងផ្សំ (ល្ង, ម្ទេសវែង, ទឹកម្ទេស/ប៉េងប៉ោះ, ប្រេងល្ង, ឈាមទា)", priceText: "៥,០០០៛", price: 5000, checked: false },
+
+      { id: "6", category: "🥩 គោត្រកួន (២៥,០០០៛ - ២៨,០០០៛)", label: "សាច់គោ (សាច់ផុយ)", priceText: "១០,០០០៛", price: 10000, checked: false },
+      { id: "7", category: "🥩 គោត្រកួន (២៥,០០០៛ - ២៨,០០០៛)", label: "ត្រកួន", priceText: "៥,០០០៛", price: 5000, checked: false },
+      { id: "8", category: "🥩 គោត្រកួន (២៥,០០០៛ - ២៨,០០០៛)", label: "ពងមាន់ និងប៊ឺរ", priceText: "៥,០០០៛", price: 5000, checked: false },
+      { id: "9", category: "🥩 គោត្រកួន (២៥,០០០៛ - ២៨,០០០៛)", label: "ទឹកតៅហ៊ូ និងទឹកម្រេច", priceText: "៥,០០០៛ - ៨,០០០៛", price: 6500, checked: false },
+
+      { id: "10", category: "🍜 មីញាំ (២៣,០០០៛)", label: "ប្រហិត ហតដក ប៉ាតេ និងប្រហិតក្ដាម", priceText: "១៥,០០០៛", price: 15000, checked: false },
+      { id: "11", category: "🍜 មីញាំ (២៣,០០០៛)", label: "មីកញ្ចប់ (៤ កញ្ចប់)", priceText: "៣,០០០៛", price: 3000, checked: false },
+      { id: "12", category: "🍜 មីញាំ (២៣,០០០៛)", label: "បន្លែ (ការ៉ុត, ស្ពៃក្ដោបស្វាយ, ជីវ៉ាន់ស៊ុយ)", priceText: "៥,០០០៛", price: 5000, checked: false },
+
+      { id: "13", category: "🥤 ភេសជ្ជៈ (១៥,០០០៛)", label: "ភេសជ្ជៈ", priceText: "១៥,០០០៛", price: 15000, checked: false }
+    ];
+
+    let items = JSON.parse(localStorage.getItem('newYearPartyChecklist')) || defaultData;
+
+    function saveItems() {
+      localStorage.setItem('newYearPartyChecklist', JSON.stringify(items));
+    }
+
+    function formatRiel(num) {
+      return num.toLocaleString('en-US') + '៛';
+    }
+
+    function toggleItem(id) {
+      const item = items.find(i => i.id === id);
+      if (item) {
+        item.checked = !item.checked;
+        saveItems();
+        render();
+      }
+    }
+
+    function deleteCustomItem(id) {
+      items = items.filter(i => i.id !== id);
+      saveItems();
+      render();
+    }
+
+    function addCustomItem() {
+      const nameInput = document.getElementById('new-item-name');
+      const priceInput = document.getElementById('new-item-price');
+      const name = nameInput.value.trim();
+      const price = parseInt(priceInput.value) || 0;
+
+      if (!name) return;
+
+      items.push({
+        id: 'custom-' + Date.now(),
+        category: "🛒 ឥវ៉ាន់បន្ថែម",
+        label: name,
+        priceText: formatRiel(price),
+        price: price,
+        checked: false,
+        isCustom: true
+      });
+
+      nameInput.value = '';
+      priceInput.value = '';
+      saveItems();
+      render();
+    }
+
+    function resetChecklist() {
+      if (confirm('តើអ្នកចង់កំណត់ការគូសធីកទាំងអស់ឡើងវិញមែនទេ?')) {
+        items = JSON.parse(JSON.stringify(defaultData));
+        saveItems();
+        render();
+      }
+    }
+
+    function render() {
+      const container = document.getElementById('checklist-container');
+      container.innerHTML = '';
+
+      // Group by category
+      const categories = [...new Set(items.map(i => i.category))];
+
+      categories.forEach(cat => {
+        const catItems = items.filter(i => i.category === cat);
+        const section = document.createElement('section');
+        section.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden';
+
+        const header = document.createElement('div');
+        header.className = 'bg-slate-50 px-4 py-3 border-b border-slate-100 font-bold text-slate-700 text-sm';
+        header.textContent = cat;
+        section.appendChild(header);
+
+        const list = document.createElement('div');
+        list.className = 'divide-y divide-slate-100';
+
+        catItems.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between px-4 py-3 hover:bg-slate-50 transition cursor-pointer';
+          row.onclick = (e) => {
+            if (e.target.tagName !== 'BUTTON') toggleItem(item.id);
+          };
+
+          row.innerHTML = `
+            <div class="flex items-start gap-3 flex-1">
+              <input type="checkbox" ${item.checked ? 'checked' : ''} class="mt-1 w-5 h-5 rounded border-slate-300 text-emerald-500 focus:ring-emerald-400 cursor-pointer">
+              <div class="flex-1">
+                <p class="text-sm font-medium ${item.checked ? 'checked-item' : 'text-slate-800'}">${item.label}</p>
+                <p class="text-xs ${item.checked ? 'text-slate-300' : 'text-indigo-600'} font-medium mt-0.5">${item.priceText}</p>
+              </div>
+            </div>
+            ${item.isCustom ? `<button onclick="deleteCustomItem('${item.id}')" class="text-xs text-rose-500 hover:text-rose-700 px-2 py-1">លុប</button>` : ''}
+          `;
+          list.appendChild(row);
+        });
+
+        section.appendChild(list);
+        container.appendChild(section);
+      });
+
+      // Update progress
+      const checkedCount = items.filter(i => i.checked).length;
+      const totalCount = items.length;
+      const percent = totalCount === 0 ? 0 : Math.round((checkedCount / totalCount) * 100);
+      const spent = items.filter(i => i.checked).reduce((sum, i) => sum + i.price, 0);
+
+      document.getElementById('progress-text').textContent = `${checkedCount}/${totalCount}`;
+      document.getElementById('progress-bar').style.width = `${percent}%`;
+      document.getElementById('spent-text').textContent = formatRiel(spent);
+    }
+
+    render();
+  </script>
+</body>
+</html>
